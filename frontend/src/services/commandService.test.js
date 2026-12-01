@@ -1,13 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('./api', () => ({
+  LONG_REQUEST_TIMEOUT: 600000,
   default: {
     get: vi.fn(),
     post: vi.fn(),
   },
 }));
 
-import apiClient from './api';
+import apiClient, { LONG_REQUEST_TIMEOUT } from './api';
 import { commandService } from './commandService';
 
 describe('commandService', () => {
@@ -34,19 +35,21 @@ describe('commandService', () => {
     const result = await commandService.executeCommand('run-full-analysis', {
       image_id: 5,
     });
-    expect(apiClient.post).toHaveBeenCalledWith('/commands/execute', {
-      command_id: 'run-full-analysis',
-      params: { image_id: 5 },
-    });
+    expect(apiClient.post).toHaveBeenCalledWith(
+      '/commands/execute',
+      { command_id: 'run-full-analysis', params: { image_id: 5 } },
+      { timeout: LONG_REQUEST_TIMEOUT }
+    );
     expect(result.status).toBe('success');
   });
 
   it('executeCommand() usa params vacío por defecto', async () => {
     apiClient.post.mockResolvedValue({ data: {} });
     await commandService.executeCommand('go-gallery');
-    expect(apiClient.post).toHaveBeenCalledWith('/commands/execute', {
-      command_id: 'go-gallery',
-      params: {},
-    });
+    expect(apiClient.post).toHaveBeenCalledWith(
+      '/commands/execute',
+      { command_id: 'go-gallery', params: {} },
+      { timeout: LONG_REQUEST_TIMEOUT }
+    );
   });
 });

@@ -1,7 +1,7 @@
 /**
  * Servicio de la paleta de comandos contra el backend (Sprint 6, issue 36/40).
  */
-import apiClient from './api';
+import apiClient, { LONG_REQUEST_TIMEOUT } from './api';
 
 export const commandService = {
   /** Lista los comandos disponibles, con filtro opcional de texto/categoría. */
@@ -13,12 +13,16 @@ export const commandService = {
     return response.data;
   },
 
-  /** Ejecuta un comando de servidor y devuelve su resultado. */
+  /**
+   * Ejecuta un comando de servidor y devuelve su resultado. Usa el tiempo de
+   * espera largo porque un comando puede lanzar un análisis completo con IA.
+   */
   executeCommand: async (commandId, params = {}) => {
-    const response = await apiClient.post('/commands/execute', {
-      command_id: commandId,
-      params,
-    });
+    const response = await apiClient.post(
+      '/commands/execute',
+      { command_id: commandId, params },
+      { timeout: LONG_REQUEST_TIMEOUT }
+    );
     return response.data;
   },
 };
